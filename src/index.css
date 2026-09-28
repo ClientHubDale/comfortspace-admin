@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+
+/* Same brand as the website: orange accent, navy ink, warm grey ground */
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+
+  --color-ink: #1e2538;
+  --color-ink-soft: #64748b;
+  --color-page: #efefee;
+  --color-line: #e4e4e2;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+}
+
+/* a utility (not a component class) so the variants below can @apply it */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  /* the website's wordmark: italic Playfair with an orange → navy gradient */
+  .brand-wordmark {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-style: italic;
+    /* room for the italic descenders, which background-clip would cut off */
+    line-height: 1.4;
+    padding-right: 0.08em;
+    background: linear-gradient(120deg, #ea580c 0%, #b45309 55%, #1e2538 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* on the dark sidebar the navy end would vanish, so it runs warm white → orange */
+  .brand-wordmark-light {
+    background-image: linear-gradient(120deg, #ffffff 0%, #fcd9b0 45%, #f97316 100%);
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-white;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-600 text-white shadow-sm shadow-brand-600/30 hover:bg-brand-700;
+  }
+
+  .btn-dark {
+    @apply btn bg-ink text-white hover:bg-ink/90;
+  }
+
+  .btn-ghost {
+    @apply btn border border-line bg-white text-ink hover:border-slate-300 hover:bg-slate-50;
+  }
+
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-700;
+  }
+
+  .icon-btn {
+    @apply inline-flex size-9 items-center justify-center rounded-full text-ink-soft transition hover:bg-slate-100 hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 transition focus:border-brand-600 focus:ring-4 focus:ring-brand-600/10 focus:outline-none;
+  }
+
+  .input-error {
+    @apply border-red-500 bg-red-50 focus:border-red-500 focus:ring-red-500/10;
+  }
+}
