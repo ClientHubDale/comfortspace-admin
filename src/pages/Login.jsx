@@ -44,7 +44,7 @@ export default function Login() {
             Services and projects edited here go live on comfortspace for every visitor.
           </p>
         </div>
-        <p className="relative text-xs text-white/40">Comfort Space Pvt. Ltd. · Admin</p>
+        <p className="relative text-xs text-white/40">Comfort Space Designs Pvt. Ltd. · Admin</p>
       </div>
 
       <div className="flex items-center justify-center p-6">
