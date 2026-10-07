@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { servicesApi } from '../lib/api';
-import { cleanSlug, slugInput, slugify } from '../lib/constants';
+import { cleanSlug, slugify } from '../lib/constants';
 import { useEntityForm } from '../lib/useEntityForm';
 import FormShell, { Section } from '../components/FormShell';
 import { Field, TextArea, TextInput, Toggle } from '../components/Field';
@@ -67,9 +67,6 @@ export default function ServiceForm() {
                 if (f.isNew) set('slug', slugify(e.target.value));
               }}
             />
-          </Field>
-          <Field id="slug" label="URL slug" error={errors.slug} hint="Used in website links (#svc-…). Changing it breaks old links to this service.">
-            <TextInput id="slug" value={v.slug} error={errors.slug} className="font-mono" onChange={(e) => set('slug', slugInput(e.target.value))} placeholder="civil-construction" />
           </Field>
           <Field id="subtitle" label="Subtitle" error={errors.subtitle}>
             <TextInput id="subtitle" value={v.subtitle} error={errors.subtitle} maxLength={160} placeholder="e.g. Commercial, Residential & Infrastructure" onChange={(e) => set('subtitle', e.target.value)} />

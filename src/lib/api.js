@@ -26,13 +26,14 @@ export const setUnauthorizedHandler = (fn) => {
  * Calls the backend and returns the `data` field of its JSON reply.
  * Pass `body` as a plain object (sent as JSON) or FormData (for uploads).
  */
-export async function api(path, { method = 'GET', body, signal } = {}) {
+export async function api(path, { method = 'GET', body, signal, keepalive } = {}) {
   const token = tokenStore.get();
   const isForm = body instanceof FormData;
 
   const init = {
     method,
     signal,
+    keepalive, // lets a request finish while the tab is closing
     headers: {
       ...(body && !isForm && { 'Content-Type': 'application/json' }),
       ...(token && { Authorization: `Bearer ${token}` }),
@@ -88,5 +89,46 @@ export const uploadsApi = {
     const form = new FormData();
     [...files].forEach((f) => form.append('images', f));
     return api('/admin/uploads', { method: 'POST', body: form });
+  },
+  /** Deletes uploads that were never saved into a service or project. */
+  discard: (ids, { keepalive = false } = {}) =>
+    api('/admin/uploads', { method: 'DELETE', body: { ids }, keepalive }),
+};
+
+/* ---- project inquiries from the website ---- */
+const qs = (params = {}) => {
+  const p = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '' && v !== null));
+  const str = p.toString();
+  return str ? `?${str}` : '';
+};
+
+export const leadsApi = {
+  list: (params) => api(`/admin/leads${qs(params)}`),
+  summary: () => api('/admin/leads/summary'),
+  get: (id) => api(`/admin/leads/${id}`),
+  update: (id, data) => api(`/admin/leads/${id}`, { method: 'PATCH', body: data }),
+  remove: (id) => api(`/admin/leads/${id}`, { method: 'DELETE' }),
+  /** Downloads the enquiries (optionally filtered) as a CSV file. */
+  exportCsv: async (params) => {
+    let res;
+    try {
+      res = await fetch(`${API_URL}/admin/leads/export.csv${qs(params)}`, {
+        headers: { Authorization: `Bearer ${tokenStore.get()}` },
+      });
+    } catch {
+      throw new ApiError(0, 'Cannot reach the server — is comfortspace-backend running?');
+    }
+    if (!res.ok) {
+      if (res.status === 401) onUnauthorized();
+      throw new ApiError(res.status, `Export failed (${res.status})`);
+    }
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (res.headers.get('content-disposition') || '').match(/filename="([^"]+)"/)?.[1] || 'enquiries.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
 };

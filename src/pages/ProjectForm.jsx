@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { projectsApi } from '../lib/api';
-import { PROJECT_CATEGORIES, PROJECT_STATUSES, cleanSlug, slugInput, slugify } from '../lib/constants';
+import { PROJECT_CATEGORIES, PROJECT_STATUSES, cleanSlug, slugify } from '../lib/constants';
 import { useEntityForm } from '../lib/useEntityForm';
 import FormShell, { Section } from '../components/FormShell';
 import { Field, Select, TextArea, TextInput, Toggle } from '../components/Field';
@@ -24,6 +24,9 @@ const EMPTY = {
   image: { url: '', publicId: null },
   gallery: [],
   featured: false,
+  isFlagship: false,
+  progress: 0,
+  stage: '',
   isPublished: true,
 };
 
@@ -42,10 +45,13 @@ const fromServer = (p) => ({
   image: p.image || { url: '', publicId: null },
   gallery: p.gallery || [],
   featured: !!p.featured,
+  isFlagship: !!p.isFlagship,
+  progress: p.progress ?? 0,
+  stage: p.stage || '',
   isPublished: p.isPublished,
 });
 
-const toPayload = (v) => ({ ...v, slug: cleanSlug(v.slug) });
+const toPayload = (v) => ({ ...v, slug: cleanSlug(v.slug), progress: Number(v.progress) || 0 });
 
 export default function ProjectForm() {
   const { id } = useParams();
@@ -87,9 +93,6 @@ export default function ProjectForm() {
               }}
             />
           </Field>
-          <Field id="slug" label="URL slug" error={errors.slug} hint="Used to identify the project in website links.">
-            <TextInput id="slug" value={v.slug} error={errors.slug} className="font-mono" onChange={(e) => set('slug', slugInput(e.target.value))} />
-          </Field>
           <div className="grid gap-5 sm:grid-cols-2">
             {text('client', 'Client', { placeholder: 'e.g. Hardcastle Restaurants Pvt. Ltd.' })}
             {text('type', 'Project type', { placeholder: 'e.g. Highway Drive-Thru' })}
@@ -122,6 +125,37 @@ export default function ProjectForm() {
           </Field>
         </Section>
 
+        {v.status === 'Ongoing' && (
+          <Section title="Live progress" description="Shown in the Turnkey page's live projects tracker while the project is ongoing.">
+            <Field id="progress" label={`Progress — ${v.progress}%`} error={errors.progress}>
+              <div className="flex items-center gap-4">
+                <input
+                  id="progress"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value={v.progress}
+                  onChange={(e) => set('progress', Number(e.target.value))}
+                  className="h-2 flex-1 cursor-pointer accent-brand-600"
+                  aria-invalid={!!errors.progress}
+                />
+                <TextInput
+                  id="progress-number"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={v.progress}
+                  aria-label="Progress percent"
+                  className="w-24"
+                  onChange={(e) => set('progress', Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                />
+              </div>
+            </Field>
+            {text('stage', 'Current stage', { maxLength: 120, placeholder: 'e.g. Interior Fit-Out & Ceiling' })}
+          </Section>
+        )}
+
         <Section title="Scope of work" description="Listed in the project popup; the first three show on gallery cards.">
           <ListEditor id="scope" items={v.scope} onChange={(val) => set('scope', val)} placeholder="e.g. HVAC & Fire Safety" />
         </Section>
@@ -137,6 +171,12 @@ export default function ProjectForm() {
 
         <Section title="Visibility">
           <Toggle checked={v.featured} onChange={(val) => set('featured', val)} label="Featured" description="Show on the Home page's featured projects." />
+          <Toggle
+            checked={v.isFlagship}
+            onChange={(val) => set('isFlagship', val)}
+            label="Flagship case study"
+            description="The one project spotlighted on the Home page and at the top of the Project Gallery. Choosing it here replaces the current flagship."
+          />
           <Toggle checked={v.isPublished} onChange={(val) => set('isPublished', val)} label="Show on the website" description="Turn off to keep it as a hidden draft." />
         </Section>
       </div>

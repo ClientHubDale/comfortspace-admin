@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Plus, Search, Star } from 'lucide-react';
+import { Crown, Plus, Search, Star } from 'lucide-react';
 import { projectsApi } from '../lib/api';
 import { assetUrl } from '../lib/assetUrl';
 import { useCollection } from '../lib/useCollection';
@@ -33,6 +33,20 @@ export default function ProjectsList() {
     setItems(prev.map((i) => (i._id === p._id ? { ...i, featured: !i.featured } : i)));
     try {
       await projectsApi.toggle(p._id, { featured: !p.featured });
+    } catch (err) {
+      setItems(prev);
+      toast.error(err.message);
+    }
+  };
+
+  /* only one flagship: the server clears the others, the list mirrors that at once */
+  const makeFlagship = async (p) => {
+    if (p.isFlagship) return;
+    const prev = items;
+    setItems(prev.map((i) => ({ ...i, isFlagship: i._id === p._id })));
+    try {
+      await projectsApi.toggle(p._id, { isFlagship: true });
+      toast.success(`"${p.title}" is now the flagship case study`);
     } catch (err) {
       setItems(prev);
       toast.error(err.message);
@@ -96,12 +110,24 @@ export default function ProjectsList() {
                 </span>
                 <span className="mt-1 flex flex-wrap gap-1.5">
                   <Badge>{categoryLabel(p.category)}</Badge>
-                  <Badge tone={p.status === 'Ongoing' ? 'orange' : 'green'}>{p.status}</Badge>
+                  <Badge tone={p.status === 'Ongoing' ? 'orange' : 'green'}>
+                    {p.status === 'Ongoing' ? `Ongoing · ${p.progress ?? 0}%` : p.status}
+                  </Badge>
+                  {p.isFlagship && <Badge tone="amber">Flagship</Badge>}
                 </span>
               </span>
             </>
           )}
           renderExtra={(p) => (
+            <>
+            <button
+              className={`icon-btn ${p.isFlagship ? 'text-amber-500 hover:text-amber-600' : ''}`}
+              onClick={() => makeFlagship(p)}
+              aria-pressed={p.isFlagship}
+              title={p.isFlagship ? 'Flagship case study' : 'Make this the flagship case study'}
+            >
+              <Crown className={`size-4 ${p.isFlagship ? 'fill-current' : ''}`} />
+            </button>
             <button
               className={`icon-btn ${p.featured ? 'text-amber-500 hover:text-amber-600' : ''}`}
               onClick={() => toggleFeatured(p)}
@@ -110,6 +136,7 @@ export default function ProjectsList() {
             >
               <Star className={`size-4 ${p.featured ? 'fill-current' : ''}`} />
             </button>
+            </>
           )}
         />
       )}
@@ -122,6 +149,7 @@ function Badge({ children, tone = 'slate' }) {
     slate: 'bg-slate-100 text-ink-soft',
     green: 'bg-green-50 text-green-700',
     orange: 'bg-brand-50 text-brand-700',
+    amber: 'bg-amber-50 text-amber-700',
   };
   return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${tones[tone]}`}>{children}</span>;
 }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Wrench, FolderKanban, LogOut, Menu, X, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, Wrench, FolderKanban, Inbox, LogOut, Menu, X, ExternalLink } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useLeadSummary } from '../lib/useLeadSummary';
 
 const SITE_URL = import.meta.env.VITE_SITE_URL || 'http://localhost:5173';
 
@@ -9,12 +10,15 @@ const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/services', label: 'Services', icon: Wrench },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
+  { to: '/enquiries', label: 'Enquiries', icon: Inbox, badge: 'newLeads' },
 ];
 
 export default function Layout() {
   const { admin, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const { summary } = useLeadSummary();
+  const badges = { newLeads: summary?.counts?.New || 0 };
 
   // close the mobile menu whenever the route changes
   useEffect(() => setOpen(false), [location.pathname]);
@@ -24,8 +28,9 @@ export default function Layout() {
       {/* mobile top bar */}
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
         <Brand />
-        <button className="icon-btn" onClick={() => setOpen(true)} aria-label="Open menu">
+        <button className="icon-btn relative" onClick={() => setOpen(true)} aria-label="Open menu">
           <Menu className="size-5" />
+          {badges.newLeads > 0 && <span className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-brand-600 ring-2 ring-white" />}
         </button>
       </header>
 
@@ -44,7 +49,7 @@ export default function Layout() {
         </div>
 
         <nav className="flex-1 space-y-1 px-3">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV.map(({ to, label, icon: Icon, end, badge }) => (
             <NavLink
               key={to}
               to={to}
@@ -57,6 +62,11 @@ export default function Layout() {
             >
               <Icon className="size-4.5" />
               {label}
+              {badge && badges[badge] > 0 && (
+                <span className="ml-auto min-w-6 rounded-full bg-white px-1.5 py-0.5 text-center text-[11px] font-extrabold text-brand-700" aria-label={`${badges[badge]} new`}>
+                  {badges[badge] > 99 ? '99+' : badges[badge]}
+                </span>
+              )}
             </NavLink>
           ))}
           <a

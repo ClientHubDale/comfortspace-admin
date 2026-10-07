@@ -41,3 +41,28 @@ export const slugInput = (text) =>
 
 /** Final slug sent to the server (no leading/trailing dashes); empty lets the server derive one. */
 export const cleanSlug = (text) => (text || '').replace(/^-+|-+$/g, '') || undefined;
+
+/* ---- enquiries ---- */
+export const LEAD_STATUSES = ['New', 'Contacted', 'Quoted', 'Won', 'Lost'];
+
+/** badge colours per status */
+export const LEAD_TONES = {
+  New: 'bg-brand-600 text-white',
+  Contacted: 'bg-sky-50 text-sky-700',
+  Quoted: 'bg-violet-50 text-violet-700',
+  Won: 'bg-green-50 text-green-700',
+  Lost: 'bg-slate-100 text-ink-soft',
+};
+
+/** "just now", "5 min ago", "3 h ago", "2 days ago", then the date */
+export const timeAgo = (date) => {
+  const s = Math.max(0, (Date.now() - new Date(date).getTime()) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} day${s < 2 * 86400 ? '' : 's'} ago`;
+  return new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+export const fullDate = (date) =>
+  new Date(date).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });

@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { uploadsApi } from './api';
+
+/** Cloudinary ids referenced by a form (cover image + gallery). Site /assets images have none. */
+const imageIds = (v) => [v?.image?.publicId, ...(v?.gallery || []).map((g) => g.publicId)].filter(Boolean);
 
 /**
  * Load / edit / save one service or project.
@@ -16,6 +20,9 @@ export function useEntityForm({ resource, id, empty, fromServer, toPayload, list
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
   const saved = useRef(JSON.stringify(empty));
+  // every Cloudinary image that has appeared in this form, and the ones stored on the server
+  const seenIds = useRef(new Set());
+  const savedIds = useRef(new Set());
 
   useEffect(() => {
     if (isNew) return;
@@ -27,6 +34,7 @@ export function useEntityForm({ resource, id, empty, fromServer, toPayload, list
         const v = fromServer(doc);
         setValues(v);
         saved.current = JSON.stringify(v);
+        savedIds.current = new Set(imageIds(v));
       })
       .catch((err) => !cancelled && setLoadError(err.message))
       .finally(() => !cancelled && setLoading(false));
@@ -37,6 +45,28 @@ export function useEntityForm({ resource, id, empty, fromServer, toPayload, list
   }, [id]);
 
   const dirty = JSON.stringify(values) !== saved.current;
+
+  useEffect(() => {
+    imageIds(values).forEach((pid) => seenIds.current.add(pid));
+  }, [values]);
+
+  /* Images are uploaded as soon as they are picked. Any that never make it into a
+     saved item (form left, tab closed, or removed again before saving) are deleted
+     from Cloudinary so the media library does not collect orphans. */
+  useEffect(() => {
+    const discardUnsaved = (keepalive) => {
+      const orphans = [...seenIds.current].filter((pid) => !savedIds.current.has(pid));
+      if (!orphans.length) return;
+      seenIds.current = new Set(savedIds.current);
+      uploadsApi.discard(orphans, { keepalive }).catch(() => {});
+    };
+    const onPageHide = () => discardUnsaved(true);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.removeEventListener('pagehide', onPageHide);
+      discardUnsaved(false); // leaving the form inside the admin
+    };
+  }, []);
 
   // warn before closing the tab with unsaved edits
   useEffect(() => {
@@ -64,8 +94,14 @@ export function useEntityForm({ resource, id, empty, fromServer, toPayload, list
       const v = fromServer(doc);
       saved.current = JSON.stringify(v);
       setValues(v);
+      // uploads that were removed again before saving are no longer needed
+      const kept = new Set(imageIds(v));
+      const dropped = [...seenIds.current].filter((pid) => !kept.has(pid) && !savedIds.current.has(pid));
+      if (dropped.length) uploadsApi.discard(dropped).catch(() => {});
+      savedIds.current = kept;
+      seenIds.current = new Set(kept);
       toast.success(isNew ? `${noun} created` : 'Changes saved');
-      if (isNew) navigate(`${listPath}/${doc._id}`, { replace: true });
+      navigate(listPath);
     } catch (err) {
       setErrors(err.details || {});
       toast.error(err.message);

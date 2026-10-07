@@ -13,7 +13,7 @@ npm run build            # static files in dist/
 Sign in with `ADMIN_EMAIL` and the password you hashed into the backend `.env`.
 
 ## What you can do
-- **Dashboard** — counts of services, projects, featured, ongoing and hidden items.
+- **Dashboard** — counts of new enquiries, services, projects, and ongoing projects.
 - **Services** — create, edit, reorder (↑/↓), show/hide, delete. Title, slug, subtitle, summary,
   feature bullets, Font Awesome icon (with live preview) and an image.
 - **Projects** — search and filter by category/status; create, edit, reorder, feature (★),

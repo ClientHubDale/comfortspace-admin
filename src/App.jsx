@@ -9,6 +9,8 @@ import ServicesList from './pages/ServicesList';
 import ServiceForm from './pages/ServiceForm';
 import ProjectsList from './pages/ProjectsList';
 import ProjectForm from './pages/ProjectForm';
+import LeadsList from './pages/LeadsList';
+import LeadDetail from './pages/LeadDetail';
 
 export default function App() {
   return (
@@ -25,6 +27,8 @@ export default function App() {
               <Route path="projects" element={<ProjectsList />} />
               <Route path="projects/new" element={<ProjectForm />} />
               <Route path="projects/:id" element={<ProjectForm key="edit" />} />
+              <Route path="enquiries" element={<LeadsList />} />
+              <Route path="enquiries/:id" element={<LeadDetail />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Route>
