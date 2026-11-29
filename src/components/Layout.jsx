@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Wrench, FolderKanban, Inbox, LogOut, Menu, X, ExternalLink } from 'lucide-react';
+import { LayoutDashboard, Wrench, FolderKanban, FileText, Inbox, LogOut, Menu, X, ExternalLink } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLeadSummary } from '../lib/useLeadSummary';
 
@@ -10,6 +10,7 @@ const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/services', label: 'Services', icon: Wrench },
   { to: '/projects', label: 'Projects', icon: FolderKanban },
+  { to: '/company-pdf', label: 'Company PDF', icon: FileText },
   { to: '/enquiries', label: 'Enquiries', icon: Inbox, badge: 'newLeads' },
 ];
 

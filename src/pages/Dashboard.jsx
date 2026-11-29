@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Crown, FolderKanban, HardHat, Inbox, Plus, Wrench } from 'lucide-react';
+import { ArrowRight, Crown, FileText, FolderKanban, HardHat, Inbox, Plus, Wrench } from 'lucide-react';
 import { projectsApi, servicesApi } from '../lib/api';
 import { assetUrl } from '../lib/assetUrl';
 import { useLeadSummary } from '../lib/useLeadSummary';
@@ -34,6 +34,9 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader title="Dashboard" subtitle="Everything published here appears on the Comfort Space website.">
+        <Link to="/company-pdf" className="btn-ghost">
+          <FileText className="size-4" /> Company PDF
+        </Link>
         <Link to="/services/new" className="btn-ghost">
           <Plus className="size-4" /> New service
         </Link>

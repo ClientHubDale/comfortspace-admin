@@ -132,3 +132,16 @@ export const leadsApi = {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
 };
+
+export const companyPdfApi = {
+  get: () => api('/admin/company-pdf'),
+  upload: (file, title) => {
+    const form = new FormData();
+    form.append('pdf', file);
+    if (title) form.append('title', title);
+    return api('/admin/company-pdf', { method: 'POST', body: form });
+  },
+  update: (data) => api('/admin/company-pdf', { method: 'PATCH', body: data }),
+  remove: () => api('/admin/company-pdf', { method: 'DELETE' }),
+  getFileUrl: () => `${API_URL}/company-pdf/file`,
+};
